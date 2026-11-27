@@ -47,9 +47,27 @@ func main() {
 	variant.Horizontal = true
 	variant.SetSelected("System")
 
+	swatch := canvas.NewRectangle(theme.Color(theme.ColorNamePrimary))
+	accentLabel := widget.NewLabel(accentText(adwaitatheme.AccentColor()))
+	updateAccent := func(c color.Color) {
+		if c == nil {
+			swatch.FillColor = theme.Color(theme.ColorNamePrimary)
+		} else {
+			swatch.FillColor = c
+		}
+		accentLabel.SetText(accentText(c))
+		swatch.Refresh()
+	}
+	updateAccent(adwaitatheme.AccentColor())
+	adwaitatheme.OnAccentChanged(func(c color.Color) {
+		fyne.Do(func() { updateAccent(c) })
+	})
+
 	header := container.NewVBox(
 		widget.NewLabelWithStyle("Adwaita theme", fyne.TextAlignCenter, fyne.TextStyle{Bold: true}),
 		variant,
+		container.NewHBox(container.NewGridWrap(fyne.NewSize(16, 16), swatch), accentLabel),
+		widget.NewLabel("Change the accent color in the desktop settings, the theme follows it."),
 		widget.NewSeparator(),
 	)
 
@@ -249,6 +267,14 @@ func canvasSection() fyne.CanvasObject {
 		container.NewCenter(line),
 		text,
 	))
+}
+
+func accentText(c color.Color) string {
+	if c == nil {
+		return "Accent color: system default"
+	}
+	r, g, b, _ := c.RGBA()
+	return fmt.Sprintf("Accent color: #%02x%02x%02x", r>>8, g>>8, b>>8)
 }
 
 func section(title string, objects ...fyne.CanvasObject) fyne.CanvasObject {

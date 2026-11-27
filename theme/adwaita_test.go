@@ -205,3 +205,42 @@ func rgbaAt(img image.Image, x, y int) color.RGBA {
 	r, g, b, a := img.At(x, y).RGBA()
 	return color.RGBA{R: uint8(r >> 8), G: uint8(g >> 8), B: uint8(b >> 8), A: uint8(a >> 8)}
 }
+
+func TestAccentColorOverride(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+
+	// the theme starts the system watcher, do it before overriding the color
+	adwaita := AdwaitaTheme()
+
+	red := color.NRGBA{R: 0xe6, G: 0x2d, B: 0x42, A: 0xff}
+	setAccentColor(red, false)
+	defer setAccentColor(nil, false)
+	for _, variant := range []fyne.ThemeVariant{theme.VariantLight, theme.VariantDark} {
+		if c := adwaita.Color(theme.ColorNamePrimary, variant); c != red {
+			t.Errorf("primary color is %v, want %v", c, red)
+		}
+		// red is dark, the foreground on it must be white
+		white := color.NRGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}
+		if c := adwaita.Color(theme.ColorNameForegroundOnPrimary, variant); c != white {
+			t.Errorf("foreground on primary is %v, want white", c)
+		}
+	}
+}
+
+func TestAccentColorContrast(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+
+	adwaita := AdwaitaTheme()
+
+	// a light accent needs a black foreground
+	yellow := color.NRGBA{R: 0xf6, G: 0xd3, B: 0x2d, A: 0xff}
+	setAccentColor(yellow, false)
+	defer setAccentColor(nil, false)
+
+	black := color.NRGBA{A: 0xff}
+	if c := adwaita.Color(theme.ColorNameForegroundOnPrimary, theme.VariantLight); c != black {
+		t.Errorf("foreground on a light accent is %v, want black", c)
+	}
+}
