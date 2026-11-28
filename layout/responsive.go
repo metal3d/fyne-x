@@ -21,8 +21,8 @@ import (
 //
 // Example:
 //    layout := NewResponsiveLayout(
-//         Responsive(label, 1, .5, .25, .5), // small, medium, large, xlarge ratio
-//    }
+//         Responsive(label, 1, .5, .25, .5, .33), // small, medium, large, xlarge, xxlarge ratio
+//    )
 // Note that a responsive layout can handle others layouts, responsive or not.
 
 // responsiveBreakpoint is a integer representing a breakpoint size as defined in Bootstrap.
@@ -40,8 +40,11 @@ const (
 	// LARGE is the largest breakpoint (tablet horizontal, small desktop).
 	LARGE responsiveBreakpoint = 992
 
-	// XLARGE is the largest breakpoint (large desktop).
+	// XLARGE is the large desktop breakpoint.
 	XLARGE responsiveBreakpoint = 1200
+
+	// XXLARGE is the extra large desktop breakpoint.
+	XXLARGE responsiveBreakpoint = 1400
 
 	// SM is an alias for SMALL
 	SM responsiveBreakpoint = SMALL
@@ -54,25 +57,47 @@ const (
 
 	// XL is an alias for XLARGE
 	XL responsiveBreakpoint = XLARGE
+
+	// XXL is an alias for XXLARGE
+	XXL responsiveBreakpoint = XXLARGE
 )
 
-// ResponsiveConfiguration is the configuration for a responsive object. It's
-// a simple map from the breakpoint to the size ratio from it's container.
-// Breakpoint is a uint16 that should be set from const SMALL, MEDIUM, LARGE and XLARGE.
-type responsiveConfig map[responsiveBreakpoint]float32
+// breakpoints is the ordered list of width breakpoints. Each ratio passed to
+// Responsive() applies up to the matching breakpoint, and one extra ratio
+// covers everything wider than the last breakpoint.
+var breakpoints = []responsiveBreakpoint{SMALL, MEDIUM, LARGE, XLARGE, XXLARGE}
+
+// responsiveConfig holds one width ratio per breakpoint range. The last entry
+// applies to widths above the last breakpoint.
+type responsiveConfig []float32
+
+// ratioFor returns the width ratio to apply for a canvas width.
+func (conf responsiveConfig) ratioFor(width responsiveBreakpoint) float32 {
+	for index, breakpoint := range breakpoints {
+		if width <= breakpoint && index < len(conf) {
+			return conf[index]
+		}
+	}
+	if len(conf) == 0 {
+		return 1
+	}
+	return conf[len(conf)-1]
+}
 
 // newResponsiveConf return a new responsive configuration.
 // The optional ratios must
-// be 0 < ratio <= 1 and  passed in this order:
+// be 0 < ratio <= 1 and passed in this order:
 //
-//	Responsive(object, smallRatio, mediumRatio, largeRatio, xlargeRatio)
+//	Responsive(object, smallRatio, mediumRatio, largeRatio, xlargeRatio, xxlargeRatio)
 //
-// They are set to previous value if a value is not passed, or 1.0 if there is no previous value.
+// They are set to the previous value if a value is not passed, or 1.0 if there
+// is no previous value. The last supported ratio applies to any width above the
+// last breakpoint.
 func newResponsiveConf(ratios ...float32) responsiveConfig {
-	responsive := responsiveConfig{}
-
-	if len(ratios) > 4 {
-		log.Println("Responsive: you declared more than 4 ratios, only the first 4 will be used")
+	maxRatios := len(breakpoints) + 1
+	if len(ratios) > maxRatios {
+		log.Printf("Responsive: you declared more than %d ratios, only the first %d will be used", maxRatios, maxRatios)
+		ratios = ratios[:maxRatios]
 	}
 
 	// basic check
@@ -83,18 +108,18 @@ func newResponsiveConf(ratios ...float32) responsiveConfig {
 		}
 	}
 
-	// Set default values
-	for index, bp := range []responsiveBreakpoint{SMALL, MEDIUM, LARGE, XLARGE} {
-		if len(ratios) <= index {
-			if index == 0 {
-				ratios = append(ratios, 1)
-			} else {
-				ratios = append(ratios, ratios[index-1])
-			}
+	conf := make(responsiveConfig, 0, maxRatios)
+	for index := 0; index < maxRatios; index++ {
+		switch {
+		case index < len(ratios):
+			conf = append(conf, ratios[index])
+		case index == 0:
+			conf = append(conf, 1)
+		default:
+			conf = append(conf, conf[index-1])
 		}
-		responsive[bp] = ratios[index]
 	}
-	return responsive
+	return conf
 }
 
 // ResponsiveLayout is the layout that will adapt objects with the responsive rules. See NewResponsiveLayout
@@ -145,16 +170,8 @@ func (resp *ResponsiveLayout) Layout(objects []fyne.CanvasObject, containerSize 
 		line = append(line, o) // add the container to the line
 		size := o.MinSize()    // get some informations
 
-		// adapt object witdh from the configuration
-		if ww <= SMALL {
-			size.Width = conf[SMALL] * containerSize.Width
-		} else if ww <= MEDIUM {
-			size.Width = conf[MEDIUM] * containerSize.Width
-		} else if ww <= LARGE {
-			size.Width = conf[LARGE] * containerSize.Width
-		} else {
-			size.Width = conf[XLARGE] * containerSize.Width
-		}
+		// adapt object width from the configuration
+		size.Width = conf.ratioFor(ww) * containerSize.Width
 
 		// place and resize the element
 		o.Resize(size)

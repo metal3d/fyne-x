@@ -152,8 +152,23 @@ func TestResponsive_NoArgs(t *testing.T) {
 	for _, child := range resp.Objects {
 		ro, ok := child.(*responsiveWidget)
 		assert.Equal(t, true, ok)
-		for _, s := range []responsiveBreakpoint{SMALL, MEDIUM, LARGE, XLARGE} {
-			assert.Equal(t, float32(1), ro.responsiveConfig[s])
+		for _, width := range []responsiveBreakpoint{SMALL, MEDIUM, LARGE, XLARGE, XXLARGE} {
+			assert.Equal(t, float32(1), ro.responsiveConfig.ratioFor(width))
 		}
 	}
+}
+
+// Test that the extra ratios map to the new breakpoints.
+func TestResponsive_ExtraLargeRatios(t *testing.T) {
+	obj := Responsive(widget.NewLabel("Hello World"), 1, .5, .33, .25, .2, .1)
+	ro, ok := obj.(*responsiveWidget)
+	assert.Equal(t, true, ok)
+
+	conf := ro.responsiveConfig
+	assert.Equal(t, float32(1), conf.ratioFor(SMALL))
+	assert.Equal(t, float32(.5), conf.ratioFor(MEDIUM))
+	assert.Equal(t, float32(.33), conf.ratioFor(LARGE))
+	assert.Equal(t, float32(.25), conf.ratioFor(XLARGE))
+	assert.Equal(t, float32(.2), conf.ratioFor(XXLARGE))
+	assert.Equal(t, float32(.1), conf.ratioFor(XXLARGE+1))
 }
