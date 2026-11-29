@@ -47,8 +47,8 @@ func TestResponsive_Responsive(t *testing.T) {
 	label2 := widget.NewLabel("Hello World")
 
 	layout := NewResponsiveLayout()
-	layout.SetRatio(label1, 1, .5)
-	layout.SetRatio(label2, 1, .5)
+	layout.SetRatios(label1, 1, .5)
+	layout.SetRatios(label2, 1, .5)
 
 	ctn := container.New(layout)
 	ctn.Add(label1)
@@ -91,9 +91,9 @@ func TestResponsive_GoToNextLine(t *testing.T) {
 	label3 := widget.NewLabel("Hello World")
 
 	layout := NewResponsiveLayout()
-	layout.SetRatio(label1, .5)
-	layout.SetRatio(label2, .5)
-	layout.SetRatio(label3, .5)
+	layout.SetRatios(label1, .5)
+	layout.SetRatios(label2, .5)
+	layout.SetRatios(label3, .5)
 
 	ctn := container.New(layout)
 	ctn.Add(label1)
@@ -129,7 +129,7 @@ func TestResponsive_SwitchAllSizes(t *testing.T) {
 		l := widget.NewLabel("Hello World from the tests")
 		l.Wrapping = fyne.TextWrapWord
 		labels[i] = l
-		layout.SetRatio(l, 1, 1/float32(2), 1/float32(3), 1/float32(4), 1/float32(5))
+		layout.SetRatios(l, 1, 1/float32(2), 1/float32(3), 1/float32(4), 1/float32(5))
 	}
 	ctn := container.New(layout)
 	for i := 0; i < n; i++ {
@@ -181,7 +181,7 @@ func TestResponsive_SwitchAllSizes(t *testing.T) {
 		l := widget.NewLabel("Hello World from the tests")
 		l.Wrapping = fyne.TextWrapWord
 		labels[i] = l
-		layout.SetRatio(l, 1, 1/float32(2), 1/float32(3), 1/float32(4), 1/float32(5), 1/float32(6))
+		layout.SetRatios(l, 1, 1/float32(2), 1/float32(3), 1/float32(4), 1/float32(5), 1/float32(6))
 		ctn.Add(labels[i])
 	}
 	ctn.Refresh()
@@ -196,14 +196,14 @@ func TestResponsive_SwitchAllSizes(t *testing.T) {
 }
 
 // Check that the ratio of an object can be changed after it has been configured.
-func TestResponsive_SetRatioReplacesConfig(t *testing.T) {
+func TestResponsive_SetRatiosReplacesConfig(t *testing.T) {
 	padding := theme.Padding()
 	w, h := float32(Medium), float32(300)
 
 	label := widget.NewLabel("Hello World")
 	layout := NewResponsiveLayout()
-	layout.SetRatio(label, 1)
-	layout.SetRatio(label, .5)
+	layout.SetRatios(label, 1)
+	layout.SetRatios(label, .5)
 
 	ctn := container.New(layout)
 	ctn.Add(label)
@@ -217,7 +217,7 @@ func TestResponsive_SetRatioReplacesConfig(t *testing.T) {
 func TestResponsive_RatioAboveXXLARGE(t *testing.T) {
 	obj := widget.NewLabel("Hello World")
 	layout := NewResponsiveLayout()
-	layout.SetRatio(obj, 1, 1/float32(2), 1/float32(3), 1/float32(4), 1/float32(5), 1/float32(6))
+	layout.SetRatios(obj, 1, 1/float32(2), 1/float32(3), 1/float32(4), 1/float32(5), 1/float32(6))
 
 	width := float32(XXLARGE) + 100
 	size := layout.calcSize(obj, fyne.NewSize(width, 100))
@@ -234,7 +234,7 @@ func TestTooManyArguments(t *testing.T) {
 	label := widget.NewLabel("Hello World")
 	layout := NewResponsiveLayout()
 	// 7 arguments, only the first 6 are used
-	layout.SetRatio(label, 1, .5, .25, .125, .0625, .03125, .015625)
+	layout.SetRatios(label, 1, .5, .25, .125, .0625, .03125, .015625)
 
 	// we must have an warning message
 	assert.True(t, strings.Contains(writer.String(), "Too many responsive"), "Error message should be printed to stderr")
