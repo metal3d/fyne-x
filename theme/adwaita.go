@@ -16,12 +16,20 @@ var _ fyne.Theme = (*Adwaita)(nil)
 type Adwaita struct{}
 
 // AdwaitaTheme returns a new Adwaita theme.
+//
+// On the desktops providing the desktop portal, the accent color is read from
+// the system settings and kept in sync when the user changes it.
 func AdwaitaTheme() fyne.Theme {
+	watchAccentColor()
 	return &Adwaita{}
 }
 
 // Color returns the named color for the current theme.
 func (a *Adwaita) Color(name fyne.ThemeColorName, variant fyne.ThemeVariant) color.Color {
+	if c := accentColorFor(name); c != nil {
+		return c
+	}
+
 	switch variant {
 	case theme.VariantLight:
 		if c, ok := adwaitaLightScheme[name]; ok {
