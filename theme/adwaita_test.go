@@ -33,7 +33,10 @@ var iconsNotInAdwaita = map[fyne.ThemeIconName]string{
 
 // colorsNotInAdwaita lists the colors that can not be computed from the Adwaita
 // stylesheet. Fyne falls back to its own colors for them.
-var colorsNotInAdwaita = map[fyne.ThemeColorName]string{}
+var colorsNotInAdwaita = map[fyne.ThemeColorName]string{
+	// Adwaita only draws a scrollbar thumb, without a track behind it.
+	theme.ColorNameScrollBarBackground: "no track in Adwaita",
+}
 
 func TestAdwaitaColorsCoverage(t *testing.T) {
 	values := fyneThemeConstants(t, "ColorName")
@@ -242,5 +245,44 @@ func TestAccentColorContrast(t *testing.T) {
 	black := color.NRGBA{A: 0xff}
 	if c := adwaita.Color(theme.ColorNameForegroundOnPrimary, theme.VariantLight); c != black {
 		t.Errorf("foreground on a light accent is %v, want black", c)
+	}
+}
+
+func TestAdwaitaExtraColors(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+
+	adwaita := AdwaitaTheme()
+	setAccentColor(nil, false)
+	defer setAccentColor(nil, false)
+
+	names := []fyne.ThemeColorName{ColorNameSidebar, ColorNameSidebarSelection, ColorNameCard}
+	for _, variant := range []fyne.ThemeVariant{theme.VariantLight, theme.VariantDark} {
+		for _, name := range names {
+			if _, _, _, alpha := adwaita.Color(name, variant).RGBA(); alpha == 0 {
+				t.Errorf("%v color %q is fully transparent", variant, name)
+			}
+		}
+
+		if _, _, _, alpha := adwaita.Color(theme.ColorNameScrollBarBackground, variant).RGBA(); alpha != 0 {
+			t.Errorf("%v scrollbar background is not transparent", variant)
+		}
+	}
+}
+
+func TestAccentColorSelection(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+
+	adwaita := AdwaitaTheme()
+
+	red := color.NRGBA{R: 0xe6, G: 0x2d, B: 0x42, A: 0xff}
+	setAccentColor(red, false)
+	defer setAccentColor(nil, false)
+
+	c := color.NRGBAModel.Convert(adwaita.Color(theme.ColorNameSelection, theme.VariantDark)).(color.NRGBA)
+	want := color.NRGBA{R: 0xe6, G: 0x2d, B: 0x42, A: 0x40}
+	if c != want {
+		t.Errorf("selection color is %v, want %v", c, want)
 	}
 }
