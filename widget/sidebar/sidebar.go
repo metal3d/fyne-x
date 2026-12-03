@@ -44,6 +44,7 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
+	fxtheme "fyne.io/x/fyne/theme"
 )
 
 const (
@@ -126,7 +127,7 @@ func (s *Sidebar) CreateRenderer() fyne.WidgetRenderer {
 	r := &sidebarRenderer{sidebar: s}
 	r.content = container.NewStack(s.content)
 	r.side = container.NewStack(s.side)
-	r.sideBackground = canvas.NewRectangle(theme.ColorForWidget(theme.ColorNameOverlayBackground, s))
+	r.sideBackground = canvas.NewRectangle(sideBackgroundColor(s))
 	r.scrimColor = scrimColor(s)
 	r.scrimRect = canvas.NewRectangle(r.scrimColor)
 	r.scrim = newOverlayArea(r.scrimRect, s, func() { s.SetCollapsed(true) })
@@ -664,7 +665,7 @@ func (r *sidebarRenderer) Objects() []fyne.CanvasObject {
 // Implements: fyne.WidgetRenderer
 func (r *sidebarRenderer) Refresh() {
 	s := r.sidebar
-	r.sideBackground.FillColor = theme.ColorForWidget(theme.ColorNameOverlayBackground, s)
+	r.sideBackground.FillColor = sideBackgroundColor(s)
 	r.scrimColor = scrimColor(s)
 	r.separator.FillColor = theme.ColorForWidget(theme.ColorNameSeparator, s)
 
@@ -697,6 +698,20 @@ func setVisible(object fyne.CanvasObject, visible bool) {
 
 func scrimColor(w fyne.Widget) color.NRGBA {
 	return color.NRGBAModel.Convert(theme.ColorForWidget(theme.ColorNameShadow, w)).(color.NRGBA)
+}
+
+// sideBackgroundColor returns the background color of the panel. It uses the
+// Adwaita sidebar color when the current theme provides one, and falls back to
+// the overlay background otherwise.
+func sideBackgroundColor(w fyne.Widget) color.Color {
+	c := theme.ColorForWidget(fxtheme.ColorNameSidebar, w)
+	if c == nil {
+		return theme.ColorForWidget(theme.ColorNameOverlayBackground, w)
+	}
+	if _, _, _, alpha := c.RGBA(); alpha == 0 {
+		return theme.ColorForWidget(theme.ColorNameOverlayBackground, w)
+	}
+	return c
 }
 
 func withAlpha(c color.NRGBA, alpha float32) color.NRGBA {
