@@ -267,3 +267,20 @@ func TestAccentColorContrast(t *testing.T) {
 		t.Errorf("foreground on a light accent is %v, want black", c)
 	}
 }
+
+func TestAccentColorSelection(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+
+	adwaita := AdwaitaTheme()
+
+	red := color.NRGBA{R: 0xe6, G: 0x2d, B: 0x42, A: 0xff}
+	setAccentColor(red, false)
+	defer setAccentColor(nil, false)
+
+	c := color.NRGBAModel.Convert(adwaita.Color(theme.ColorNameSelection, theme.VariantDark)).(color.NRGBA)
+	want := color.NRGBA{R: 0xe6, G: 0x2d, B: 0x42, A: 0x40}
+	if c != want {
+		t.Errorf("selection color is %v, want %v", c, want)
+	}
+}

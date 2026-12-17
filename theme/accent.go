@@ -71,6 +71,8 @@ func accentColorFor(name fyne.ThemeColorName) color.Color {
 		return accent
 	case theme.ColorNameFocus:
 		return withAlpha(accent, 0x80)
+	case theme.ColorNameSelection:
+		return withAlpha(accent, 0x40)
 	case theme.ColorNameForegroundOnPrimary:
 		// dark accents like blue, red or green use a white text, only the light
 		// ones like yellow need a black text

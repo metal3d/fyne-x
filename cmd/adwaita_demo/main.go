@@ -70,7 +70,10 @@ func main() {
 	}
 	updateAccent(adwaitatheme.AccentColor())
 	adwaitatheme.OnAccentChanged(func(c color.Color) {
-		fyne.Do(func() { updateAccent(c) })
+		fyne.Do(func() {
+			updateAccent(c)
+			restartInfinite()
+		})
 	})
 
 	header := container.NewVBox(
