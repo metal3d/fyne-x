@@ -320,9 +320,9 @@ func (r *surfaceRenderer) raster(w, h int) image.Image {
 	width, height := float64(w), float64(h)
 	vertices := make([]surfaceVertex, grid*grid)
 
-	for j := 0; j < grid; j++ {
+	for j := range grid {
 		y := -1 + 2*float64(j)/float64(grid-1)
-		for i := 0; i < grid; i++ {
+		for i := range grid {
 			x := -1 + 2*float64(i)/float64(grid-1)
 			value := equation(x, y)
 			sx, sy, depth := r.chart.options.camera.project(x, value*heightScale, y, width, height)
@@ -330,9 +330,9 @@ func (r *surfaceRenderer) raster(w, h int) image.Image {
 		}
 	}
 
-	for j := 0; j < grid-1; j++ {
+	for j := range grid - 1 {
 		y := -1 + 2*(float64(j)+0.5)/float64(grid-1)
-		for i := 0; i < grid-1; i++ {
+		for i := range grid - 1 {
 			x := -1 + 2*(float64(i)+0.5)/float64(grid-1)
 
 			a := vertices[j*grid+i]
